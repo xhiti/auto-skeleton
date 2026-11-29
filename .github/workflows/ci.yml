@@ -1,5 +1,5 @@
-# CI - Runs on every push and PR to development/staging
-# Validates code quality: typecheck + build
+# CI: typecheck, format, tests on React 18 and 19, build, and a check of the
+# published files. Runs on pushes to development/staging and on every PR.
 
 name: CI
 
@@ -9,47 +9,48 @@ on:
   pull_request:
     branches: [development, staging, production]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
-    name: Typecheck & Build
+    name: Node ${{ matrix.node-version }}, React ${{ matrix.react }}
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [18, 20, 22]
+        node-version: [20, 22]
+        react: [18, 19]
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: "npm"
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: TypeScript typecheck
-        run: npm run typecheck
+      - name: Use React ${{ matrix.react }}
+        if: matrix.react != 18
+        run: npm install --no-save react@${{ matrix.react }} react-dom@${{ matrix.react }}
 
-      - name: Build package
-        run: npm run build
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
 
       - name: Verify dist output
         run: |
-          echo "=== Checking dist/ contents ==="
-          ls -la dist/
-          test -f dist/index.js || (echo "❌ Missing dist/index.js" && exit 1)
-          test -f dist/index.cjs || (echo "❌ Missing dist/index.cjs" && exit 1)
-          test -f dist/index.d.ts || (echo "❌ Missing dist/index.d.ts" && exit 1)
-          test -f dist/index.d.cts || (echo "❌ Missing dist/index.d.cts" && exit 1)
-          test -f dist/styles.css || (echo "❌ Missing dist/styles.css" && exit 1)
-          echo "✅ All expected files present"
+          for f in index.js index.cjs index.d.ts index.d.cts styles.css; do
+            test -f "dist/$f" || { echo "Missing dist/$f"; exit 1; }
+          done
+          # Next.js App Router needs the client directive at the top of both builds.
+          head -c 13 dist/index.js | grep -q '"use client"' || { echo "index.js lost its \"use client\" directive"; exit 1; }
+          head -c 13 dist/index.cjs | grep -q '"use client"' || { echo "index.cjs lost its \"use client\" directive"; exit 1; }
 
-      - name: Check package size
-        run: |
-          echo "=== Package contents ==="
-          npx -y package-size-report || true
-          npm pack --dry-run 2>&1
+      - name: Package contents
+        run: npm pack --dry-run
