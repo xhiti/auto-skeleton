@@ -5,16 +5,23 @@
 #   2. staging → production (PR + merge to release)
 #   3. This workflow triggers on production push → publishes to npm
 #
-# Required secrets:
-#   NPM_TOKEN — npm access token with publish permissions
-#              Generate at: https://www.npmjs.com/settings/~/tokens
-#              Add at: GitHub repo → Settings → Secrets → Actions
+# npm credentials, either:
+#   - Trusted Publishing (recommended, no secret): on npmjs.com open the package →
+#     Settings → Trusted Publisher → GitHub Actions, repository xhiti/auto-skeleton,
+#     workflow publish.yml
+#   - or a repository secret NPM_TOKEN: a granular access token with read and
+#     write access to @xhiti/auto-skeleton (https://www.npmjs.com/settings/~/tokens)
+#
+# A 404 on "PUT https://registry.npmjs.org/@xhiti%2fauto-skeleton" means neither
+# is set up: npm answers unauthorised publishes with 404.
 
 name: Publish to npm
 
 on:
   push:
     branches: [production]
+  # Lets you re-run a release from the Actions tab, e.g. after fixing npm credentials.
+  workflow_dispatch:
 
 # Prevent concurrent publishes
 concurrency:
@@ -76,6 +83,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Trusted Publishing needs npm 11.5.1 or newer.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1
+
       - name: Build package
         run: npm run build
 
@@ -110,13 +121,29 @@ jobs:
         if: steps.check.outputs.skip != 'true'
         run: |
           VERSION=${{ steps.pkg.outputs.version }}
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "Tag v$VERSION already exists"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "v$VERSION" -m "Release v$VERSION"
           git push origin "v$VERSION"
 
-      - name: Create GitHub Release
+      - name: Check for an existing GitHub release
+        id: release
         if: steps.check.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.pkg.outputs.version }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release
+        if: steps.check.outputs.skip != 'true' && steps.release.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.pkg.outputs.version }}
