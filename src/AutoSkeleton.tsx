@@ -96,7 +96,8 @@ const sameBones = (a: Bone[], b: Bone[]) =>
       Math.abs(bone.y - b[i].y) < 0.5 &&
       Math.abs(bone.width - b[i].width) < 0.5 &&
       Math.abs(bone.height - b[i].height) < 0.5 &&
-      bone.radius === b[i].radius,
+      bone.radius === b[i].radius &&
+      bone.kind === b[i].kind,
   );
 
 /**

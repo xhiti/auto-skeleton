@@ -80,6 +80,32 @@ describe("useAutoSkeleton", () => {
     expect(result.current.isLoading).toBe(false);
   });
 
+  it("ignores promises started before reset()", async () => {
+    vi.useRealTimers();
+    const { result } = renderHook(() => useAutoSkeleton(false));
+    let resolveOld!: () => void;
+    let resolveNew!: () => void;
+    let pOld!: Promise<void>, pNew!: Promise<void>;
+    act(() => {
+      pOld = result.current.withLoading(new Promise<void>((r) => (resolveOld = r)));
+    });
+    act(() => result.current.reset());
+    act(() => {
+      pNew = result.current.withLoading(new Promise<void>((r) => (resolveNew = r)));
+    });
+    await act(async () => {
+      resolveOld();
+      await pOld;
+    });
+    // The stale promise must not end the new request's loading state.
+    expect(result.current.isLoading).toBe(true);
+    await act(async () => {
+      resolveNew();
+      await pNew;
+    });
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it("captures errors and rethrows them", async () => {
     vi.useRealTimers();
     const { result } = renderHook(() => useAutoSkeleton());
@@ -94,9 +120,9 @@ describe("useAutoSkeleton", () => {
 });
 
 describe("SkeletonBlock and SkeletonText", () => {
-  it("sizes blocks and respects animate={false} for every variant", () => {
+  it.each(["pulse", "shimmer", "wave"] as const)("turns off %s with animate={false}", (variant) => {
     const { container } = render(
-      <SkeletonBlock width={120} height={20} animationVariant="shimmer" animate={false} />,
+      <SkeletonBlock width={120} height={20} animationVariant={variant} animate={false} />,
     );
     const block = container.firstElementChild as HTMLElement;
     expect(block.style.width).toBe("120px");

@@ -28,7 +28,7 @@ Hand-written skeletons drift: every change to a component needs the same change 
 npm install @xhiti/auto-skeleton
 ```
 
-React 18 or 19 is required. Nothing else: no stylesheet to import and no Tailwind configuration.
+Requires React 18 or newer (CI tests 18 and 19). Nothing else: no stylesheet to import and no Tailwind configuration.
 
 ## Usage
 
@@ -61,7 +61,7 @@ Bones use a translucent grey that reads on light and dark backgrounds. Set CSS v
 
 ```css
 :root {
-  --auto-skeleton-color: hsl(var(--muted)); /* bone colour */
+  --auto-skeleton-color: #e2e8f0; /* bone colour, e.g. hsl(var(--muted)) with shadcn/ui */
   --auto-skeleton-highlight: rgb(255 255 255 / 0.4); /* shimmer highlight */
 }
 
@@ -113,10 +113,10 @@ Animations stop for users who set `prefers-reduced-motion`.
 
 ```tsx
 // Show the skeleton only if loading takes longer than 200 ms
-const showSkeleton = useDelayedLoading(isLoading, 200);
+const delayed = useDelayedLoading(isLoading, 200);
 
 // Once shown, keep it up for at least 500 ms so it doesn't blink
-const showSkeleton = useMinimumLoadingTime(isLoading, 500);
+const held = useMinimumLoadingTime(isLoading, 500);
 
 // Track one or more promises
 const { isLoading, error, withLoading, reset } = useAutoSkeleton();
@@ -136,7 +136,7 @@ For areas with no real content to measure:
 <SkeletonText lines={3} lastLineWidth="60%" />
 ```
 
-Both accept `animate` and `animationVariant`, and use the same colour variables.
+Both accept `animate`, `animationVariant` and `nonce`, and use the same colour variables.
 
 ### Low-level
 

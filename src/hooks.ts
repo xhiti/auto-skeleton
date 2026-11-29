@@ -16,23 +16,31 @@ export function useAutoSkeleton(initialState = true) {
   const [isLoading, setIsLoading] = useState(initialState);
   const [error, setError] = useState<Error | null>(null);
   const pending = useRef(0);
+  // Bumped by reset(), so promises started before it can't touch the new state.
+  const generation = useRef(0);
 
   const withLoading = useCallback(async <T>(promise: Promise<T>): Promise<T> => {
+    const started = generation.current;
     pending.current += 1;
     setIsLoading(true);
     setError(null);
     try {
       return await promise;
     } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
+      if (started === generation.current) {
+        setError(err instanceof Error ? err : new Error(String(err)));
+      }
       throw err;
     } finally {
-      pending.current -= 1;
-      if (pending.current === 0) setIsLoading(false);
+      if (started === generation.current) {
+        pending.current -= 1;
+        if (pending.current === 0) setIsLoading(false);
+      }
     }
   }, []);
 
   const reset = useCallback(() => {
+    generation.current += 1;
     pending.current = 0;
     setIsLoading(initialState);
     setError(null);

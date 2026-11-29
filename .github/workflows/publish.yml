@@ -47,7 +47,9 @@ jobs:
           for f in index.js index.cjs index.d.ts index.d.cts styles.css; do
             test -f "dist/$f" || { echo "Missing dist/$f"; exit 1; }
           done
-          head -c 13 dist/index.js | grep -q '"use client"' || { echo "Missing \"use client\""; exit 1; }
+          for f in index.js index.cjs; do
+            head -c 13 "dist/$f" | grep -q '"use client"' || { echo "dist/$f is missing \"use client\""; exit 1; }
+          done
 
   # ── Step 2: Publish to npm ──
   publish:

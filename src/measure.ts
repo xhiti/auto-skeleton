@@ -70,6 +70,7 @@ export function collectBones(
   const ratio = options.textHeightRatio ?? 0.72;
   const minSize = options.minSize ?? 1;
   const bones: Bone[] = [];
+  const textLines: Rect[] = [];
 
   const push = (rect: Rect, kind: Bone["kind"], radius?: string) => {
     if (rect.width < minSize || rect.height < minSize) return;
@@ -85,11 +86,7 @@ export function collectBones(
 
   const visit = (node: Node) => {
     if (isText(node)) {
-      if (!node.data.trim()) return;
-      for (const line of mergeLineRects(measurer.textRects(node))) {
-        const height = line.height * ratio;
-        push({ ...line, top: line.top + (line.height - height) / 2, height }, "text");
-      }
+      if (node.data.trim()) textLines.push(...measurer.textRects(node));
       return;
     }
     if (!isElement(node)) return;
@@ -109,7 +106,13 @@ export function collectBones(
   };
 
   for (const child of Array.from(root.childNodes)) visit(child);
-  return bones;
+
+  // Merge across text nodes, so "Hello <b>world</b>" on one line is one bar.
+  for (const line of mergeLineRects(textLines)) {
+    const height = line.height * ratio;
+    push({ ...line, top: line.top + (line.height - height) / 2, height }, "text");
+  }
+  return bones.sort((a, b) => a.y - b.y || a.x - b.x);
 }
 
 /**

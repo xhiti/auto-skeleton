@@ -258,14 +258,14 @@ function isIconElement(element: ReactElement): boolean {
   // Check if it's a native SVG element
   if (element.type === "svg") return true;
 
-  const displayName = getDisplayName(element).toLowerCase();
   const className = getClassName(element).toLowerCase();
 
   // Check displayName and className for icon-related keywords
   if (hasKeyword(element, ICON_KEYWORDS)) return true;
 
   // Common icon naming patterns
-  if (displayName.endsWith("icon") || displayName.startsWith("icon")) return true;
+  const nameWords = words(getDisplayName(element));
+  if (nameWords[0] === "icon" || nameWords[nameWords.length - 1] === "icon") return true;
 
   // Lucide-react specific: components named like "ChevronDown", "ArrowLeft" with small sizes
   if (
@@ -446,6 +446,9 @@ function transformVideoElement(element: ReactElement, config: SkeletonConfig): R
   // Replace with a div that maintains dimensions
   return cloneElement(element, {
     src: undefined,
+    poster: undefined,
+    // <source> children would still load and play.
+    children: null,
     className: cx(
       originalClassName,
       config.imageMaskClass,

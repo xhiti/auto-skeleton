@@ -6,6 +6,6 @@ export default defineConfig({
     environment: "jsdom",
     // Lets Testing Library unmount between tests.
     globals: true,
-    coverage: { include: ["src"] },
+    coverage: { include: ["src/**/*.{ts,tsx}"] },
   },
 });

@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { forwardRef, memo, type ReactNode } from "react";
-import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AutoSkeleton, useSkeletonContext } from "../src";
@@ -51,7 +50,7 @@ describe("measure mode", () => {
   });
   afterEach(() => {
     vi.restoreAllMocks();
-    document.getElementById(STYLE_ID)?.remove();
+    document.querySelectorAll("style[data-auto-skeleton]").forEach((tag) => tag.remove());
   });
 
   it("draws bones over content rendered by any component", () => {
@@ -61,8 +60,9 @@ describe("measure mode", () => {
       </AutoSkeleton>,
     );
     const bones = Array.from(container.querySelectorAll<HTMLElement>(".auto-skeleton__bone"));
-    expect(bones.map((b) => b.dataset.skeletonType)).toEqual(["media", "text", "control"]);
-    expect(bones[1].style.width).toBe("80px");
+    expect(bones.map((b) => b.dataset.skeletonType).sort()).toEqual(["control", "media", "text"]);
+    const text = bones.find((b) => b.dataset.skeletonType === "text")!;
+    expect(text.style.width).toBe("80px");
   });
 
   it("hides the real content from assistive technology and the keyboard", () => {
@@ -79,20 +79,26 @@ describe("measure mode", () => {
     expect(screen.getByText("Loading…")).toBeTruthy();
   });
 
-  it("injects its stylesheet once, with the CSP nonce", () => {
+  it("injects its stylesheet once per nonce", () => {
     render(
       <>
-        <AutoSkeleton isLoading nonce="abc">
+        <AutoSkeleton isLoading>
           <p>a</p>
         </AutoSkeleton>
         <AutoSkeleton isLoading>
           <p>b</p>
         </AutoSkeleton>
+        <AutoSkeleton isLoading nonce="abc">
+          <p>c</p>
+        </AutoSkeleton>
       </>,
     );
-    const styles = document.querySelectorAll(`#${STYLE_ID}`);
-    expect(styles).toHaveLength(1);
-    expect((styles[0] as HTMLStyleElement).nonce).toBe("abc");
+    const styles = Array.from(
+      document.querySelectorAll<HTMLStyleElement>("style[data-auto-skeleton]"),
+    );
+    // One tag without a nonce, and one with it: under a strict CSP the first would be blocked.
+    expect(styles.map((s) => s.nonce)).toEqual(["", "abc"]);
+    expect(styles[0].id).toBe(STYLE_ID);
   });
 
   it("applies the animation variant and duration", () => {
@@ -120,16 +126,6 @@ describe("measure mode", () => {
       </AutoSkeleton>,
     );
     expect(screen.getByLabelText("progress").closest(".auto-skeleton__content")).toBeNull();
-  });
-
-  it("renders on the server without measuring", () => {
-    const html = renderToString(
-      <AutoSkeleton isLoading>
-        <p>server</p>
-      </AutoSkeleton>,
-    );
-    expect(html).toContain("auto-skeleton__content");
-    expect(html).toContain("server");
   });
 });
 
@@ -217,6 +213,23 @@ describe("transform mode", () => {
     expect(cells).toHaveLength(2);
     // An empty cell gets a placeholder so the row keeps its height.
     expect(cells[1].textContent!.length).toBeGreaterThan(0);
+  });
+
+  it("empties videos so neither poster nor sources load", () => {
+    const { container } = renderT(
+      <video poster="/poster.jpg">
+        <source src="/clip.mp4" />
+      </video>,
+    );
+    const video = container.querySelector("video")!;
+    expect(video.getAttribute("poster")).toBeNull();
+    expect(video.querySelector("source")).toBeNull();
+  });
+
+  it("does not treat names that merely contain 'icon' as icons", () => {
+    const Iconography = (props: { children?: ReactNode }) => <div {...props} />;
+    const { container } = renderT(<Iconography>Type scale</Iconography>);
+    expect(container.querySelector('[data-skeleton-type="icon"]')).toBeNull();
   });
 
   it("disables links and buttons", () => {

@@ -14,10 +14,10 @@ const RADIUS: Record<RadiusPreset, string> = {
 
 const size = (value: string | number) => (typeof value === "number" ? `${value}px` : value);
 
-const useStyles = () =>
+const useStyles = (nonce?: string) =>
   useInsertionEffect(() => {
-    ensureStyles(document);
-  }, []);
+    ensureStyles(document, nonce);
+  }, [nonce]);
 
 export interface SkeletonBlockProps {
   /** Width of the block. Numbers are pixels. Default: "100%" */
@@ -32,6 +32,8 @@ export interface SkeletonBlockProps {
   /** Default: "pulse" */
   animationVariant?: AnimationVariant;
   style?: CSSProperties;
+  /** Nonce for the injected <style> tag under a strict Content Security Policy */
+  nonce?: string;
 }
 
 /**
@@ -50,8 +52,9 @@ export function SkeletonBlock({
   animate = true,
   animationVariant = "pulse",
   style,
+  nonce,
 }: SkeletonBlockProps): ReactNode {
-  useStyles();
+  useStyles(nonce);
   const variant = animate ? animationVariant : "none";
   return (
     <div
@@ -88,6 +91,8 @@ export interface SkeletonTextProps {
   animate?: boolean;
   /** Default: "pulse" */
   animationVariant?: AnimationVariant;
+  /** Nonce for the injected <style> tag under a strict Content Security Policy */
+  nonce?: string;
 }
 
 /**
@@ -107,8 +112,9 @@ export function SkeletonText({
   gap = "0.5rem",
   animate = true,
   animationVariant = "pulse",
+  nonce,
 }: SkeletonTextProps): ReactNode {
-  useStyles();
+  useStyles(nonce);
   const variant = animate ? animationVariant : "none";
   const count = Math.max(0, Math.floor(lines));
   return (

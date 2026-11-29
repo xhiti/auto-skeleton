@@ -19,10 +19,11 @@
   --skeleton-pulse-duration: 1.5s;
   --skeleton-shimmer-duration: 1.8s;
   --skeleton-wave-duration: 2s;
-  /* A translucent grey reads on light and dark backgrounds alike. Override
-       --auto-skeleton-color to match your theme. */
-  --skeleton-bg-color: var(--auto-skeleton-color, rgb(128 128 128 / 0.2));
-  --skeleton-shine-color: var(--auto-skeleton-highlight, rgb(255 255 255 / 0.35));
+  /* A translucent grey reads on light and dark backgrounds alike. Set
+     --auto-skeleton-color and --auto-skeleton-highlight on any element to
+     override it. */
+  --skeleton-bg-color: rgb(128 128 128 / 0.2);
+  --skeleton-shine-color: rgb(255 255 255 / 0.35);
   --skeleton-border-radius: 0.25rem;
 }
 
@@ -63,11 +64,16 @@
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    var(--skeleton-bg-color) 25%,
-    color-mix(in srgb, var(--skeleton-bg-color) 60%, transparent) 37%,
-    color-mix(in srgb, var(--skeleton-shine-color) 10%, var(--skeleton-bg-color) 90%) 50%,
-    color-mix(in srgb, var(--skeleton-bg-color) 60%, transparent) 63%,
-    var(--skeleton-bg-color) 75%
+    var(--auto-skeleton-color, var(--skeleton-bg-color)) 25%,
+    color-mix(in srgb, var(--auto-skeleton-color, var(--skeleton-bg-color)) 60%, transparent) 37%,
+    color-mix(
+        in srgb,
+        var(--auto-skeleton-highlight, var(--skeleton-shine-color)) 10%,
+        var(--auto-skeleton-color, var(--skeleton-bg-color)) 90%
+      )
+      50%,
+    color-mix(in srgb, var(--auto-skeleton-color, var(--skeleton-bg-color)) 60%, transparent) 63%,
+    var(--auto-skeleton-color, var(--skeleton-bg-color)) 75%
   );
   background-size: 200% 100%;
   animation: skeleton-shimmer var(--skeleton-shimmer-duration) ease-in-out infinite;
@@ -111,7 +117,7 @@
 /* Text skeleton – hides text while preserving dimensions */
 .skeleton-text {
   color: transparent !important;
-  background-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   border-radius: var(--skeleton-border-radius);
   user-select: none;
   pointer-events: none;
@@ -119,14 +125,18 @@
 
 /* Image skeleton */
 .skeleton-image {
-  background-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   border-radius: var(--skeleton-border-radius);
 }
 
 /* Icon skeleton */
 .skeleton-icon {
   color: transparent !important;
-  background-color: color-mix(in srgb, var(--skeleton-bg-color) 50%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--auto-skeleton-color, var(--skeleton-bg-color)) 50%,
+    transparent
+  );
   border-radius: 50%;
 }
 
@@ -141,34 +151,34 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   border-radius: inherit;
   animation: skeleton-pulse var(--skeleton-pulse-duration) ease-in-out infinite;
 }
 
 /* Table cell skeleton */
 .skeleton-table-cell {
-  background-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   border-radius: var(--skeleton-border-radius);
 }
 
 /* Input/form field skeleton */
 .skeleton-input {
-  background-color: var(--skeleton-bg-color);
-  border-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
+  border-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   color: transparent !important;
   pointer-events: none;
 }
 
 /* Badge/chip skeleton */
 .skeleton-badge {
-  background-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   color: transparent !important;
 }
 
 /* Avatar skeleton */
 .skeleton-avatar {
-  background-color: var(--skeleton-bg-color);
+  background-color: var(--auto-skeleton-color, var(--skeleton-bg-color));
   border-radius: 50%;
 }
 
@@ -192,4 +202,17 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* ======================================================================== */
+/* Reduced motion                                                            */
+/* ======================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pulse,
+  .skeleton-shimmer,
+  .skeleton-wave,
+  .skeleton-button::after {
+    animation: none !important;
+  }
 }

@@ -67,6 +67,17 @@ describe("collectBones", () => {
     ]);
   });
 
+  it("merges one visual line split across inline elements", () => {
+    const root = html("<p>Hello <b>world</b></p>");
+    const texts = new Map([
+      ["Hello ", [rect(0, 0, 40, 20)]],
+      ["world", [rect(40, 0, 35, 20)]],
+    ]);
+    const bones = collectBones(root, { left: 0, top: 0 }, fakeMeasurer(texts));
+    expect(bones).toHaveLength(1);
+    expect(bones[0].width).toBe(75);
+  });
+
   it("skips whitespace-only text", () => {
     expect(collectBones(html("<div>   </div>"), { left: 0, top: 0 }, fakeMeasurer())).toEqual([]);
   });
@@ -80,6 +91,7 @@ describe("collectBones", () => {
       { left: 0, top: 0 },
       fakeMeasurer(new Map([["ignored", [rect(0, 0, 9, 9)]]])),
     );
+    // Bones come out top to bottom.
     expect(bones.map((b) => [b.kind, b.radius, b.width])).toEqual([
       ["media", "9999px", 56],
       ["control", undefined, 200],
