@@ -1,92 +1,105 @@
 {
-    "name": "@xhiti/auto-skeleton",
-    "version": "1.0.0",
-    "description": "A runtime React component that transforms your actual UI into pixel-perfect, responsive skeleton loaders automatically. No more duplicate JSX for loading states.",
-    "keywords": [
-        "react",
-        "skeleton",
-        "skeleton-loader",
-        "loading",
-        "placeholder",
-        "shadcn",
-        "shadcn-ui",
-        "radix-ui",
-        "tailwind",
-        "tailwindcss",
-        "auto-skeleton",
-        "ghost-rendering",
-        "responsive",
-        "dark-mode",
-        "next-themes",
-        "nextjs",
-        "react-skeleton",
-        "loading-state",
-        "pixel-perfect"
-    ],
-    "author": "xhiti",
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/xhiti/auto-skeleton"
+  "name": "@xhiti/auto-skeleton",
+  "version": "2.0.0",
+  "description": "Turns your real React UI into a pixel-accurate skeleton loader while it loads. Measures the rendered DOM, so it works with any component and needs no CSS framework.",
+  "keywords": [
+    "react",
+    "skeleton",
+    "skeleton-loader",
+    "loading",
+    "placeholder",
+    "shadcn",
+    "shadcn-ui",
+    "radix-ui",
+    "tailwind",
+    "tailwindcss",
+    "auto-skeleton",
+    "responsive",
+    "dark-mode",
+    "nextjs",
+    "react-skeleton",
+    "loading-state",
+    "pixel-perfect",
+    "measure",
+    "layout-shift",
+    "react-19"
+  ],
+  "author": "Mexhit Kurti (https://github.com/xhiti)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xhiti/auto-skeleton.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xhiti/auto-skeleton/issues"
+  },
+  "homepage": "https://github.com/xhiti/auto-skeleton#readme",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
-    "bugs": {
-        "url": "https://github.com/xhiti/auto-skeleton/issues"
-    },
-    "homepage": "https://github.com/xhiti/auto-skeleton#readme",
-    "type": "module",
-    "main": "./dist/index.cjs",
-    "module": "./dist/index.js",
-    "types": "./dist/index.d.ts",
-    "exports": {
-        ".": {
-            "import": {
-                "types": "./dist/index.d.ts",
-                "default": "./dist/index.js"
-            },
-            "require": {
-                "types": "./dist/index.d.cts",
-                "default": "./dist/index.cjs"
-            }
-        },
-        "./styles.css": "./dist/styles.css"
-    },
-    "files": [
-        "dist",
-        "README.md",
-        "LICENSE"
-    ],
-    "sideEffects": [
-        "**/*.css"
-    ],
-    "scripts": {
-        "build": "tsup",
-        "dev": "tsup --watch",
-        "lint": "eslint src --ext .ts,.tsx",
-        "typecheck": "tsc --noEmit",
-        "prepublishOnly": "npm run build",
-        "clean": "rimraf dist"
-    },
-    "peerDependencies": {
-        "react": ">=18.0.0",
-        "react-dom": ">=18.0.0"
-    },
-    "peerDependenciesMeta": {
-        "react-dom": {
-            "optional": true
-        }
-    },
-    "devDependencies": {
-        "@types/react": "^18.2.0",
-        "@types/react-dom": "^18.2.0",
-        "react": "^18.2.0",
-        "react-dom": "^18.2.0",
-        "tsup": "^8.0.0",
-        "typescript": "^5.3.0"
-    },
-    "engines": {
-        "node": ">=16.0.0"
-    },
-    "publishConfig": {
-        "access": "public"
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run format:check && npm test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
     }
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitest/coverage-v8": "^2.1.9",
+    "jsdom": "^25.0.1",
+    "prettier": "^3.10.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

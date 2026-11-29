@@ -13,11 +13,11 @@ development  →  staging  →  production
   (code)       (test)      (release + npm publish)
 ```
 
-| Branch | Purpose | Auto-deploys |
-|--------|---------|-------------|
-| `development` | Active development. All feature branches merge here. | CI runs (typecheck + build) |
-| `staging` | Pre-release testing. Merge `development` → `staging` when ready to test. | CI runs (typecheck + build) |
-| `production` | Stable releases. Merge `staging` → `production` to release. | **Publishes to npm** + creates GitHub Release |
+| Branch        | Purpose                                                                  | Auto-deploys                                  |
+| ------------- | ------------------------------------------------------------------------ | --------------------------------------------- |
+| `development` | Active development. All feature branches merge here.                     | CI runs (typecheck, format, tests, build)     |
+| `staging`     | Pre-release testing. Merge `development` → `staging` when ready to test. | CI runs (typecheck, format, tests, build)     |
+| `production`  | Stable releases. Merge `staging` → `production` to release.              | **Publishes to npm** + creates GitHub Release |
 
 ### Flow
 
@@ -27,7 +27,7 @@ feature/my-feature  ──PR──▶  development  ──PR──▶  staging  
 ```
 
 1. **Create a feature branch** from `development`
-2. **Open a PR** to `development` — CI validates typecheck + build
+2. **Open a PR** to `development` — CI validates typecheck, formatting, tests and build
 3. **Merge PR** into `development`
 4. **When ready to test**: Open a PR from `development` → `staging`
 5. **Test on staging** — run manual/automated tests
@@ -56,7 +56,7 @@ git checkout -b feature/my-feature
 
 ### 3. Make your changes
 
-Edit files in `src/`. The main component is in `src/index.tsx`.
+Edit files in `src/` and add tests in `test/`. Run `npm run check` before opening a PR.
 
 ### 4. Validate locally
 
@@ -138,16 +138,17 @@ After that, set up the `NPM_TOKEN` secret in GitHub and let the workflow handle 
 
 We recommend [Conventional Commits](https://www.conventionalcommits.org/):
 
-| Prefix | Use for |
-|--------|---------|
-| `feat:` | New features |
-| `fix:` | Bug fixes |
-| `docs:` | Documentation changes |
-| `refactor:` | Code refactoring |
-| `chore:` | Maintenance tasks |
-| `test:` | Adding/updating tests |
+| Prefix      | Use for               |
+| ----------- | --------------------- |
+| `feat:`     | New features          |
+| `fix:`      | Bug fixes             |
+| `docs:`     | Documentation changes |
+| `refactor:` | Code refactoring      |
+| `chore:`    | Maintenance tasks     |
+| `test:`     | Adding/updating tests |
 
 Examples:
+
 ```
 feat: add shimmer animation variant
 fix: handle React.Fragment children correctly
@@ -159,6 +160,7 @@ docs: update README with new hooks API
 ## 🧪 Testing
 
 Currently, the package is validated via:
+
 - **TypeScript typecheck** (`npm run typecheck`)
 - **Build verification** (`npm run build`)
 - **Manual testing** by importing into a Next.js project
@@ -185,8 +187,16 @@ auto-skeleton/
 │       ├── ci.yml          # CI: runs on dev/staging pushes + all PRs
 │       └── publish.yml     # Publish: runs on production push
 ├── src/
-│   ├── index.tsx           # Core AutoSkeleton component + hooks
-│   └── styles.css          # Optional CSS animations
+│   ├── index.ts            # Public exports
+│   ├── AutoSkeleton.tsx    # The component (measure and transform modes)
+│   ├── measure.ts          # DOM measurement for measure mode
+│   ├── transform.tsx       # Element-tree rewriting for transform mode
+│   ├── css.ts              # Styles injected by measure mode and the blocks
+│   ├── hooks.ts            # useAutoSkeleton, useDelayedLoading, useMinimumLoadingTime
+│   ├── blocks.tsx          # SkeletonBlock, SkeletonText
+│   ├── types.ts
+│   └── styles.css          # Optional stylesheet for transform mode
+├── test/                   # Vitest + Testing Library
 ├── dist/                   # Built output (gitignored)
 ├── package.json
 ├── tsconfig.json
