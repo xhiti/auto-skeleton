@@ -1,15 +1,13 @@
 /**
- * @xhiti/auto-skeleton — Optional Styles
+ * @xhiti/auto-skeleton: optional styles for transform mode
  *
- * These styles are OPTIONAL if you're using Tailwind CSS with shadcn/ui.
- * The AutoSkeleton component uses Tailwind utility classes by default.
+ * Measure mode (the default) and <SkeletonBlock>/<SkeletonText> inject their
+ * own styles and need nothing from this file.
  *
- * Import this file if you need:
- * - Shimmer/wave animation keyframes (not included in Tailwind by default)
- * - CSS custom properties for theming in non-Tailwind projects
- * - Fallback styles for projects not using Tailwind
+ * Import it when you use mode="transform" and want:
+ * - the shimmer and wave keyframes (Tailwind only ships animate-pulse)
+ * - the .skeleton-* fallback classes for projects without Tailwind
  *
- * Usage:
  *   import "@xhiti/auto-skeleton/styles.css";
  */
 
@@ -18,19 +16,14 @@
 /* ======================================================================== */
 
 :root {
-    --skeleton-pulse-duration: 1.5s;
-    --skeleton-shimmer-duration: 1.8s;
-    --skeleton-wave-duration: 2s;
-    --skeleton-bg-color: var(--muted, hsl(240 4.8% 95.9%));
-    --skeleton-shine-color: var(--muted-foreground, hsl(240 3.8% 46.1%));
-    --skeleton-border-radius: 0.25rem;
-}
-
-/* Dark mode support (works with next-themes and standard .dark class) */
-.dark,
-[data-theme="dark"] {
-    --skeleton-bg-color: var(--muted, hsl(240 3.7% 15.9%));
-    --skeleton-shine-color: var(--muted-foreground, hsl(240 5% 64.9%));
+  --skeleton-pulse-duration: 1.5s;
+  --skeleton-shimmer-duration: 1.8s;
+  --skeleton-wave-duration: 2s;
+  /* A translucent grey reads on light and dark backgrounds alike. Override
+       --auto-skeleton-color to match your theme. */
+  --skeleton-bg-color: var(--auto-skeleton-color, rgb(128 128 128 / 0.2));
+  --skeleton-shine-color: var(--auto-skeleton-highlight, rgb(255 255 255 / 0.35));
+  --skeleton-border-radius: 0.25rem;
 }
 
 /* ======================================================================== */
@@ -38,19 +31,18 @@
 /* ======================================================================== */
 
 @keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
 
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.4;
-    }
+  50% {
+    opacity: 0.4;
+  }
 }
 
 .skeleton-pulse {
-    animation: skeleton-pulse var(--skeleton-pulse-duration) ease-in-out infinite;
+  animation: skeleton-pulse var(--skeleton-pulse-duration) ease-in-out infinite;
 }
 
 /* ======================================================================== */
@@ -59,24 +51,26 @@
 /* ======================================================================== */
 
 @keyframes skeleton-shimmer {
-    0% {
-        background-position: -200% 0;
-    }
+  0% {
+    background-position: -200% 0;
+  }
 
-    100% {
-        background-position: 200% 0;
-    }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .skeleton-shimmer {
-    background: linear-gradient(90deg,
-            var(--skeleton-bg-color) 25%,
-            color-mix(in srgb, var(--skeleton-bg-color) 60%, transparent) 37%,
-            color-mix(in srgb, var(--skeleton-shine-color) 10%, var(--skeleton-bg-color) 90%) 50%,
-            color-mix(in srgb, var(--skeleton-bg-color) 60%, transparent) 63%,
-            var(--skeleton-bg-color) 75%);
-    background-size: 200% 100%;
-    animation: skeleton-shimmer var(--skeleton-shimmer-duration) ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-bg-color) 25%,
+    color-mix(in srgb, var(--skeleton-bg-color) 60%, transparent) 37%,
+    color-mix(in srgb, var(--skeleton-shine-color) 10%, var(--skeleton-bg-color) 90%) 50%,
+    color-mix(in srgb, var(--skeleton-bg-color) 60%, transparent) 63%,
+    var(--skeleton-bg-color) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer var(--skeleton-shimmer-duration) ease-in-out infinite;
 }
 
 /* ======================================================================== */
@@ -85,30 +79,29 @@
 /* ======================================================================== */
 
 @keyframes skeleton-wave {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 
-    0%,
-    100% {
-        opacity: 1;
-        transform: scaleY(1);
-    }
+  25% {
+    opacity: 0.6;
+  }
 
-    25% {
-        opacity: 0.6;
-    }
+  50% {
+    opacity: 0.4;
+    transform: scaleY(0.98);
+  }
 
-    50% {
-        opacity: 0.4;
-        transform: scaleY(0.98);
-    }
-
-    75% {
-        opacity: 0.6;
-    }
+  75% {
+    opacity: 0.6;
+  }
 }
 
 .skeleton-wave {
-    animation: skeleton-wave var(--skeleton-wave-duration) ease-in-out infinite;
-    transform-origin: center;
+  animation: skeleton-wave var(--skeleton-wave-duration) ease-in-out infinite;
+  transform-origin: center;
 }
 
 /* ======================================================================== */
@@ -117,66 +110,66 @@
 
 /* Text skeleton – hides text while preserving dimensions */
 .skeleton-text {
-    color: transparent !important;
-    background-color: var(--skeleton-bg-color);
-    border-radius: var(--skeleton-border-radius);
-    user-select: none;
-    pointer-events: none;
+  color: transparent !important;
+  background-color: var(--skeleton-bg-color);
+  border-radius: var(--skeleton-border-radius);
+  user-select: none;
+  pointer-events: none;
 }
 
 /* Image skeleton */
 .skeleton-image {
-    background-color: var(--skeleton-bg-color);
-    border-radius: var(--skeleton-border-radius);
+  background-color: var(--skeleton-bg-color);
+  border-radius: var(--skeleton-border-radius);
 }
 
 /* Icon skeleton */
 .skeleton-icon {
-    color: transparent !important;
-    background-color: color-mix(in srgb, var(--skeleton-bg-color) 50%, transparent);
-    border-radius: 50%;
+  color: transparent !important;
+  background-color: color-mix(in srgb, var(--skeleton-bg-color) 50%, transparent);
+  border-radius: 50%;
 }
 
 /* Button skeleton overlay */
 .skeleton-button {
-    position: relative;
-    overflow: hidden;
-    pointer-events: none;
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .skeleton-button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: var(--skeleton-bg-color);
-    border-radius: inherit;
-    animation: skeleton-pulse var(--skeleton-pulse-duration) ease-in-out infinite;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--skeleton-bg-color);
+  border-radius: inherit;
+  animation: skeleton-pulse var(--skeleton-pulse-duration) ease-in-out infinite;
 }
 
 /* Table cell skeleton */
 .skeleton-table-cell {
-    background-color: var(--skeleton-bg-color);
-    border-radius: var(--skeleton-border-radius);
+  background-color: var(--skeleton-bg-color);
+  border-radius: var(--skeleton-border-radius);
 }
 
 /* Input/form field skeleton */
 .skeleton-input {
-    background-color: var(--skeleton-bg-color);
-    border-color: var(--skeleton-bg-color);
-    color: transparent !important;
-    pointer-events: none;
+  background-color: var(--skeleton-bg-color);
+  border-color: var(--skeleton-bg-color);
+  color: transparent !important;
+  pointer-events: none;
 }
 
 /* Badge/chip skeleton */
 .skeleton-badge {
-    background-color: var(--skeleton-bg-color);
-    color: transparent !important;
+  background-color: var(--skeleton-bg-color);
+  color: transparent !important;
 }
 
 /* Avatar skeleton */
 .skeleton-avatar {
-    background-color: var(--skeleton-bg-color);
-    border-radius: 50%;
+  background-color: var(--skeleton-bg-color);
+  border-radius: 50%;
 }
 
 /* ======================================================================== */
@@ -184,19 +177,19 @@
 /* ======================================================================== */
 
 .auto-skeleton-wrapper {
-    pointer-events: none;
-    user-select: none;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* Screen reader only utility (fallback if not using Tailwind sr-only) */
 .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
