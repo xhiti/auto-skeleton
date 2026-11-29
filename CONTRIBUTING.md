@@ -36,6 +36,17 @@ feature/my-feature  ──PR──▶  development  ──PR──▶  staging  
 
 ---
 
+### npm credentials
+
+The publish workflow needs one of these:
+
+- **Trusted Publishing (recommended).** It needs no secret. On npmjs.com, open the package, go to Settings → Trusted Publisher, choose GitHub Actions, and enter repository `xhiti/auto-skeleton` and workflow `publish.yml`.
+- **An `NPM_TOKEN` repository secret.** It must be a granular access token with read and write access to `@xhiti/auto-skeleton`.
+
+npm answers an unauthorised publish with `404 Not Found`. If a release fails that way, fix the credentials, then run **Publish to npm** again from the Actions tab.
+
+---
+
 ## 🚀 Development Workflow
 
 ### 1. Clone and setup
